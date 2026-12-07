@@ -1,0 +1,6 @@
+{
+  "name": "Gift Ghor - এআই চ্যাট অ্যাসিস্ট্যান্ট & অনলাইন লেডিস ওয়ালেট ও ব্যাগ শপ",
+  "description": "গিফট ঘর অনলাইন শপে পছন্দ করুন প্রিমিয়াম লেডিস ওয়ালেট, ফ্যাশনেবল ব্যাগ ও গিফট আইটেম। ক্যাশ অন ডেলিভারি এবং ২৪/৭ এআই চ্যাট অ্যাসিস্ট্যান্টে সহজ অর্ডার।",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

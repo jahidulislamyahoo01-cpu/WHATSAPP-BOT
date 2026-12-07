@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "AppSetting": {
+      "title": "AppSetting",
+      "description": "Server-managed global configuration, branding, products, and integration state (strictly server-only; never client-readable).",
+      "type": "object",
+      "properties": {
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "trainingVersion": { "type": "number" },
+        "lastTrainedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order with PII (customerName, customerPhone, customerAddress).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 64 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 32 },
+        "customerAddress": { "type": "string", "maxLength": 500 },
+        "productName": { "type": "string", "maxLength": 200 },
+        "variant": { "type": "string", "maxLength": 100 },
+        "quantity": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "steadfast_booked", "delivered", "cancelled"]
+        },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "orderNumber", "status"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "Customer chat session transcript and lead capture record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "source": { "type": "string", "enum": ["web", "facebook", "whatsapp", "zendesk"] },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["active", "resolved"] },
+        "mode": { "type": "string", "enum": ["ai", "admin_takeover"] },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "status", "mode"]
+    },
+    "NotificationLog": {
+      "title": "NotificationLog",
+      "description": "Server-generated alert dispatch audit log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["order", "live_agent", "otp"] },
+        "subject": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "maxLength": 64 },
+        "sentAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "type", "status", "sentAt"]
+    },
+    "LoginLog": {
+      "title": "LoginLog",
+      "description": "Immutable admin authentication audit log.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 120 },
+        "method": { "type": "string", "enum": ["google", "password"] },
+        "timestamp": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["email", "method", "timestamp"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified superadmin directory document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["superadmin"] }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSetting" },
+      "description": "Server-only configuration and integration state; zero direct client access."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Order records with customer PII; zero public/unauthenticated client access."
+    },
+    "/chat_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "Customer chat history; zero public/unauthenticated client access."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationLog" },
+      "description": "Server notification logs; zero direct client access."
+    },
+    "/login_logs/{logId}": {
+      "schema": { "$ref": "#/entities/LoginLog" },
+      "description": "Admin login audit logs; zero direct client access."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized superadmin registry keyed by Firebase UID."
+    }
+  }
+}

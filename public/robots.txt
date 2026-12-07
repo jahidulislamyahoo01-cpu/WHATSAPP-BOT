@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /*?mode=widget
+
+Sitemap: https://ai.giftghorbd.com/sitemap.xml
+Sitemap: https://giftghorbd.com/api/sitemaps.xml

@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'jahidulislamyahoo01@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Server-only configuration and credentials: zero direct browser/client access
+    match /app_settings/{settingId} {
+      allow read, write: if false;
+    }
+
+    // Customer orders (contain PII): zero direct browser/client access (served via authenticated backend API)
+    match /orders/{orderId} {
+      allow read, write: if false;
+    }
+
+    // Customer chat transcripts: zero direct browser/client access (served via authenticated backend API)
+    match /chat_sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    // Notification & login audit logs: strictly server-only
+    match /notifications/{notificationId} {
+      allow read, write: if false;
+    }
+
+    match /login_logs/{logId} {
+      allow read, write: if false;
+    }
+
+    // Admin registry: verified owner read of own document only, zero client writes
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isAdmin() && request.auth.uid == adminUid;
+      allow list: if false;
+      allow write: if false;
+    }
+  }
+}
